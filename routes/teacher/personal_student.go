@@ -7,18 +7,18 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/routes/helpers"
+	"teach_partner_dev/database"
+	"teach_partner_dev/routes/helpers"
 
 	"github.com/gin-gonic/gin"
 )
 
 type CreatePersonalStudentRequest struct {
 	FullName      string `json:"full_name" binding:"required,min=2,max=200"`
-	StudentNumber string `json:"student_number"` 
-	NISN          string `json:"nisn"`           
-	Email         string `json:"email"`          
-	Notes         string `json:"notes"`          
+	StudentNumber string `json:"student_number"`
+	NISN          string `json:"nisn"`
+	Email         string `json:"email"`
+	Notes         string `json:"notes"`
 }
 
 type UpdatePersonalStudentRequest struct {
@@ -31,20 +31,19 @@ type UpdatePersonalStudentRequest struct {
 }
 
 type PersonalStudentResponse struct {
-	ID              string    `json:"id"`
-	OwnerUserID     string    `json:"owner_user_id"`
-	FullName        string    `json:"full_name"`
-	StudentNumber   string    `json:"student_number"`
-	NISN            string    `json:"nisn"`
-	Email           string    `json:"email"`
-	Notes           string    `json:"notes"`
-	IsActive        bool      `json:"is_active"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	ID            string    `json:"id"`
+	OwnerUserID   string    `json:"owner_user_id"`
+	FullName      string    `json:"full_name"`
+	StudentNumber string    `json:"student_number"`
+	NISN          string    `json:"nisn"`
+	Email         string    `json:"email"`
+	Notes         string    `json:"notes"`
+	IsActive      bool      `json:"is_active"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
 
 	TotalExamsTaken int `json:"total_exams_taken,omitempty"`
 }
-
 
 func ListPersonalStudents(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -54,7 +53,7 @@ func ListPersonalStudents(c *gin.Context) {
 	}
 
 	// Filter opsional
-	search := strings.TrimSpace(c.Query("search"))    
+	search := strings.TrimSpace(c.Query("search"))
 	activeOnly := c.DefaultQuery("active_only", "true") == "true"
 
 	query := `
@@ -110,7 +109,6 @@ func ListPersonalStudents(c *gin.Context) {
 		"students": students,
 	})
 }
-
 
 func GetPersonalStudent(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -213,7 +211,6 @@ func CreatePersonalStudent(c *gin.Context) {
 	})
 }
 
-
 func UpdatePersonalStudent(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -293,7 +290,6 @@ func UpdatePersonalStudent(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Data siswa berhasil diperbarui"})
 }
 
-
 func DeletePersonalStudent(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -302,7 +298,6 @@ func DeletePersonalStudent(c *gin.Context) {
 	}
 
 	studentID := c.Param("id")
-
 
 	result, err := database.DB.Exec(`
 		UPDATE personal_students SET

@@ -1,4 +1,4 @@
-package exam 
+package exam
 
 import (
 	"bytes"
@@ -7,9 +7,10 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"teach_partner_dev/database"
 	"time"
+
 	"github.com/gin-gonic/gin"
-	"gembongan_dev_backend/database"
 )
 
 func getSchoolIDFromUser(c *gin.Context) (string, error) {
@@ -159,7 +160,7 @@ func sendExamControlBroadcast(scheduleID string, event map[string]any) error {
 	return nil
 }
 
-// parseTimeString — parse "HH:MM" / "HH:MM:SS" 
+// parseTimeString — parse "HH:MM" / "HH:MM:SS"
 func parseTimeString(s string) (time.Time, error) {
 	if s == "" {
 		return time.Time{}, fmt.Errorf("empty time string")

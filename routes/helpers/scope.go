@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -26,11 +26,9 @@ type RequestScope struct {
 	IsSchoolAdmin bool
 }
 
-
 func GetScopeFromUser(c *gin.Context) (*RequestScope, error) {
 	return GetScope(c, false)
 }
-
 
 func GetPersonalScope(c *gin.Context) (*RequestScope, error) {
 	return GetScope(c, true)
@@ -67,7 +65,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 		UserEmail: userEmail,
 	}
 
-
 	if preferPersonal {
 		var teacherType sql.NullString
 		err := database.DB.QueryRow(`
@@ -82,7 +79,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 			}
 			return nil, fmt.Errorf("gagal resolve profile: %w", err)
 		}
-
 
 		var isSchoolAdminOnly bool
 		_ = database.DB.QueryRow(`
@@ -105,7 +101,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 		scope.TeacherType = teacherType.String
 		return scope, nil
 	}
-
 
 	var schoolID sql.NullString
 	var userType sql.NullString
@@ -135,7 +130,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 		return scope, nil
 	}
 
-
 	var teacherSchoolID sql.NullString
 	var teacherType sql.NullString
 
@@ -161,7 +155,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 		return scope, nil
 	}
 
-
 	err = database.DB.QueryRow(`
 		SELECT COALESCE(teacher_type, 'b2c')
 		FROM profiles
@@ -182,7 +175,6 @@ func GetScope(c *gin.Context, preferPersonal bool) (*RequestScope, error) {
 	return scope, nil
 }
 
-
 func MustGetSchoolID(c *gin.Context) (string, error) {
 	scope, err := GetScopeFromUser(c)
 	if err != nil {
@@ -193,7 +185,6 @@ func MustGetSchoolID(c *gin.Context) (string, error) {
 	}
 	return scope.SchoolID, nil
 }
-
 
 func MustGetPersonalScope(c *gin.Context) (*RequestScope, error) {
 	scope, err := GetPersonalScope(c)

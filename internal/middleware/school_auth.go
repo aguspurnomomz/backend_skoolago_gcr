@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -14,7 +14,6 @@ func GetSchoolIDFromUser(c *gin.Context) (string, error) {
 	if !exists {
 		return "", fmt.Errorf("unauthorized")
 	}
-
 
 	var userIDStr string
 	switch v := userID.(type) {
@@ -33,7 +32,6 @@ func GetSchoolIDFromUser(c *gin.Context) (string, error) {
 		userIDStr,
 	).Scan(&userEmail)
 
-
 	var schoolID string
 	err := database.DB.QueryRow(`
 		SELECT school_id FROM school_admins 
@@ -41,7 +39,6 @@ func GetSchoolIDFromUser(c *gin.Context) (string, error) {
 		AND is_active = TRUE
 		LIMIT 1
 	`, userIDStr, userEmail).Scan(&schoolID)
-
 
 	if err != nil || schoolID == "" {
 		var teacherSchoolID string
@@ -63,7 +60,6 @@ func GetSchoolIDFromUser(c *gin.Context) (string, error) {
 		return "", fmt.Errorf("akses ditolak: Anda bukan admin sekolah atau guru di sekolah aktif")
 	}
 
-
 	var schoolActive bool
 	err = database.DB.QueryRow(
 		`SELECT COALESCE(is_active, false) FROM schools WHERE id = $1`,
@@ -81,7 +77,6 @@ func GetSchoolIDFromUser(c *gin.Context) (string, error) {
 	return schoolID, nil
 }
 
-
 func GetAdminIDFromUser(c *gin.Context) (string, error) {
 	userID, exists := c.Get("user_id")
 	if !exists {
@@ -98,7 +93,6 @@ func GetAdminIDFromUser(c *gin.Context) (string, error) {
 
 	return userIDStr, nil
 }
-
 
 func GetSchoolAdminOnly(c *gin.Context) (string, string, error) {
 	userID, exists := c.Get("user_id")
@@ -172,6 +166,5 @@ func GetCurrentUserEmail(c *gin.Context) string {
 
 	return email
 }
-
 
 var _ = sql.ErrNoRows

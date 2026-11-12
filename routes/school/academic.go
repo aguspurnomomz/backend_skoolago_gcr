@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -55,7 +55,7 @@ type UpdateCalendarEventRequest struct {
 func GetAcademicYears(c *gin.Context) {
 	var schoolID string
 	userID, _ := c.Get("user_id")
-	
+
 	err := database.DB.QueryRow(`SELECT school_id FROM school_admins WHERE id = $1 AND is_active = TRUE`, userID).Scan(&schoolID)
 	if err != nil {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Akses ditolak: Data admin sekolah tidak valid atau tidak aktif"})
@@ -163,7 +163,7 @@ func ActivateAcademicYear(c *gin.Context) {
 func GetSchoolProfile(c *gin.Context) {
 	var schoolID string
 	userID, _ := c.Get("user_id")
-	
+
 	err := database.DB.QueryRow(`
 		SELECT school_id FROM school_admins 
 		WHERE id = $1 AND is_active = TRUE LIMIT 1
@@ -187,7 +187,7 @@ func GetSchoolProfile(c *gin.Context) {
 			COALESCE(foundation_name, ''), COALESCE(jenjang, 'SMP'), is_active, created_at 
 		FROM schools WHERE id = $1
 	`, schoolID).Scan(
-		&id, &schoolName, &npsn, &address, &city, &email, 
+		&id, &schoolName, &npsn, &address, &city, &email,
 		&accreditation, &schoolStatus, &phone, &website, &latitude, &longitude, &foundationName,
 		&jenjang, &isActive, &createdAt,
 	)
@@ -236,8 +236,8 @@ func UpdateSchoolProfile(c *gin.Context) {
 			accreditation = $6, school_status = $7, phone = $8, website = $9, 
 			latitude = $10, longitude = $11, foundation_name = $12, updated_at = NOW() 
 		WHERE id = $13
-	`, req.SchoolName, req.Npsn, req.Address, req.City, req.Email, 
-		req.Accreditation, req.SchoolStatus, req.Phone, req.Website, 
+	`, req.SchoolName, req.Npsn, req.Address, req.City, req.Email,
+		req.Accreditation, req.SchoolStatus, req.Phone, req.Website,
 		req.Latitude, req.Longitude, req.FoundationName, schoolID)
 
 	if err != nil {
@@ -368,12 +368,18 @@ func CreateCalendarEvent(c *gin.Context) {
 	}
 
 	isAttendanceRequired := true
-	if req.IsAttendanceRequired != nil { isAttendanceRequired = *req.IsAttendanceRequired }
+	if req.IsAttendanceRequired != nil {
+		isAttendanceRequired = *req.IsAttendanceRequired
+	}
 	includeInReport := true
-	if req.IncludeInReport != nil { includeInReport = *req.IncludeInReport }
+	if req.IncludeInReport != nil {
+		includeInReport = *req.IncludeInReport
+	}
 
 	var targetIDs interface{} = nil
-	if len(req.TargetClassGroupIDs) > 0 { targetIDs = req.TargetClassGroupIDs }
+	if len(req.TargetClassGroupIDs) > 0 {
+		targetIDs = req.TargetClassGroupIDs
+	}
 
 	var newID string
 	err = database.DB.QueryRow(`
@@ -408,7 +414,9 @@ func UpdateCalendarEvent(c *gin.Context) {
 	}
 
 	var targetIDs interface{} = nil
-	if len(req.TargetClassGroupIDs) > 0 { targetIDs = req.TargetClassGroupIDs }
+	if len(req.TargetClassGroupIDs) > 0 {
+		targetIDs = req.TargetClassGroupIDs
+	}
 
 	result, err := database.DB.Exec(`
 		UPDATE academic_calendar SET

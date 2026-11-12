@@ -7,12 +7,11 @@ import (
 	"net/http"
 	"strconv"
 	"time"
-	
-	"gembongan_dev_backend/database"
+
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
-
 
 func getUserIDSimple(c *gin.Context) (string, error) {
 	userIDRaw, exists := c.Get("user_id")
@@ -29,7 +28,6 @@ func getUserIDSimple(c *gin.Context) (string, error) {
 		return fmt.Sprintf("%v", v), nil
 	}
 }
-
 
 func GetTokenBalance(c *gin.Context) {
 	userID, err := getUserIDSimple(c)
@@ -68,11 +66,11 @@ func GetTokenBalance(c *gin.Context) {
 			).Scan(&currentBalance)
 
 			c.JSON(http.StatusOK, gin.H{
-				"current_balance":      currentBalance,
-				"total_credit":         0,
-				"total_debit":          0,
-				"total_transactions":   0,
-				"last_transaction_at":  nil,
+				"current_balance":     currentBalance,
+				"total_credit":        0,
+				"total_debit":         0,
+				"total_transactions":  0,
+				"last_transaction_at": nil,
 			})
 			return
 		}
@@ -94,7 +92,6 @@ func GetTokenBalance(c *gin.Context) {
 
 	c.JSON(http.StatusOK, resp)
 }
-
 
 func ListTokenTransactions(c *gin.Context) {
 	userID, err := getUserIDSimple(c)
@@ -133,7 +130,8 @@ func ListTokenTransactions(c *gin.Context) {
 
 	if actionFilter != "" {
 		query += fmt.Sprintf(" AND action = $%d", argIdx)
-		args = append(args, actionFilter); argIdx++
+		args = append(args, actionFilter)
+		argIdx++
 	}
 
 	query += fmt.Sprintf(" ORDER BY created_at DESC LIMIT $%d OFFSET $%d", argIdx, argIdx+1)
@@ -171,8 +169,12 @@ func ListTokenTransactions(c *gin.Context) {
 			continue
 		}
 
-		if refType.Valid { t.ReferenceType = &refType.String }
-		if refID.Valid { t.ReferenceID = &refID.String }
+		if refType.Valid {
+			t.ReferenceType = &refType.String
+		}
+		if refID.Valid {
+			t.ReferenceID = &refID.String
+		}
 		if len(metaJSON) > 0 {
 			t.Metadata = json.RawMessage(metaJSON)
 		} else {
@@ -203,7 +205,6 @@ func ListTokenTransactions(c *gin.Context) {
 	})
 }
 
-
 func ListTokenPricing(c *gin.Context) {
 	userID, _ := getUserIDSimple(c)
 
@@ -230,11 +231,11 @@ func ListTokenPricing(c *gin.Context) {
 	defer rows.Close()
 
 	type PricingItem struct {
-		FeatureKey    string `json:"feature_key"`
-		DisplayName   string `json:"display_name"`
-		Description   string `json:"description"`
-		TokenCost     int    `json:"token_cost"`
-		TeacherType   string `json:"applies_to_teacher_type"`
+		FeatureKey  string `json:"feature_key"`
+		DisplayName string `json:"display_name"`
+		Description string `json:"description"`
+		TokenCost   int    `json:"token_cost"`
+		TeacherType string `json:"applies_to_teacher_type"`
 	}
 
 	pricing := []PricingItem{}

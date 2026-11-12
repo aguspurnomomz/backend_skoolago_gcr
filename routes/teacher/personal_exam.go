@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/routes/helpers"
-	tokensvc "gembongan_dev_backend/routes/token"
+	"teach_partner_dev/database"
+	"teach_partner_dev/routes/helpers"
+	tokensvc "teach_partner_dev/routes/token"
 
 	"github.com/gin-gonic/gin"
 )
@@ -35,7 +35,7 @@ type CreatePersonalExamRequest struct {
 	Title           string                      `json:"title" binding:"required,min=3,max=200"`
 	Description     string                      `json:"description"`
 	Subject         string                      `json:"subject" binding:"required"`
-	ExamType        string                      `json:"exam_type"` 
+	ExamType        string                      `json:"exam_type"`
 	GradeLevel      string                      `json:"grade_level"`
 	Phase           string                      `json:"phase"`
 	DurationMinutes int                         `json:"duration_minutes" binding:"required,min=1"`
@@ -44,7 +44,6 @@ type CreatePersonalExamRequest struct {
 	Questions       []PersonalExamQuestionInput `json:"questions" binding:"required,min=1"`
 }
 
-
 func ListPersonalExams(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -52,7 +51,7 @@ func ListPersonalExams(c *gin.Context) {
 		return
 	}
 
-	status := c.Query("status")           
+	status := c.Query("status")
 	subject := c.Query("subject")
 	search := strings.TrimSpace(c.Query("search"))
 	examType := c.Query("exam_type")
@@ -74,19 +73,23 @@ func ListPersonalExams(c *gin.Context) {
 
 	if status != "" {
 		query += fmt.Sprintf(" AND e.status = $%d", argIdx)
-		args = append(args, status); argIdx++
+		args = append(args, status)
+		argIdx++
 	}
 	if subject != "" {
 		query += fmt.Sprintf(" AND e.subject = $%d", argIdx)
-		args = append(args, subject); argIdx++
+		args = append(args, subject)
+		argIdx++
 	}
 	if examType != "" {
 		query += fmt.Sprintf(" AND e.exam_type = $%d", argIdx)
-		args = append(args, examType); argIdx++
+		args = append(args, examType)
+		argIdx++
 	}
 	if search != "" {
 		query += fmt.Sprintf(" AND (e.title ILIKE $%d OR e.description ILIKE $%d)", argIdx, argIdx)
-		args = append(args, "%"+search+"%"); argIdx++
+		args = append(args, "%"+search+"%")
+		argIdx++
 	}
 
 	query += " ORDER BY e.created_at DESC"
@@ -140,8 +143,12 @@ func ListPersonalExams(c *gin.Context) {
 		e.Description = desc.String
 		e.GradeLevel = gradeLevel.String
 		e.Phase = phase.String
-		if passingScore.Valid { e.PassingScore = passingScore.Float64 }
-		if publishedAt.Valid { e.PublishedAt = &publishedAt.Time }
+		if passingScore.Valid {
+			e.PassingScore = passingScore.Float64
+		}
+		if publishedAt.Valid {
+			e.PublishedAt = &publishedAt.Time
+		}
 
 		exams = append(exams, e)
 	}
@@ -151,7 +158,6 @@ func ListPersonalExams(c *gin.Context) {
 		"exams": exams,
 	})
 }
-
 
 func GetPersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -163,24 +169,24 @@ func GetPersonalExam(c *gin.Context) {
 	examID := c.Param("id")
 
 	var e struct {
-		ID               string
-		Title            string
-		Description      sql.NullString
-		Subject          string
-		ExamType         string
-		GradeLevel       sql.NullString
-		Phase            sql.NullString
-		DurationMinutes  int
-		TotalQuestions   int
-		TotalScore       float64
-		PassingScore     sql.NullFloat64
-		Status           string
-		IsActive         bool
-		CreatedAt        time.Time
-		UpdatedAt        time.Time
-		PublishedAt      sql.NullTime
-		Questions        []byte
-		ScoringConfig    []byte
+		ID              string
+		Title           string
+		Description     sql.NullString
+		Subject         string
+		ExamType        string
+		GradeLevel      sql.NullString
+		Phase           sql.NullString
+		DurationMinutes int
+		TotalQuestions  int
+		TotalScore      float64
+		PassingScore    sql.NullFloat64
+		Status          string
+		IsActive        bool
+		CreatedAt       time.Time
+		UpdatedAt       time.Time
+		PublishedAt     sql.NullTime
+		Questions       []byte
+		ScoringConfig   []byte
 	}
 
 	err = database.DB.QueryRow(`
@@ -235,7 +241,6 @@ func GetPersonalExam(c *gin.Context) {
 	})
 }
 
-
 func CreatePersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -259,7 +264,9 @@ func CreatePersonalExam(c *gin.Context) {
 	}
 
 	examType := req.ExamType
-	if examType == "" { examType = "regular" }
+	if examType == "" {
+		examType = "regular"
+	}
 
 	scoringConfig := req.ScoringConfig
 	if len(scoringConfig) == 0 {
@@ -298,7 +305,6 @@ func CreatePersonalExam(c *gin.Context) {
 	})
 }
 
-
 func UpdatePersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -336,10 +342,14 @@ func UpdatePersonalExam(c *gin.Context) {
 	for _, q := range req.Questions {
 		totalScore += q.Score
 	}
-	if totalScore == 0 { totalScore = 100 }
+	if totalScore == 0 {
+		totalScore = 100
+	}
 
 	examType := req.ExamType
-	if examType == "" { examType = "regular" }
+	if examType == "" {
+		examType = "regular"
+	}
 
 	scoringConfig := req.ScoringConfig
 	if len(scoringConfig) == 0 {
@@ -378,7 +388,6 @@ func UpdatePersonalExam(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Ujian berhasil diperbarui"})
 }
 
-
 func CalculatePersonalExamCost(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -411,19 +420,18 @@ func CalculatePersonalExamCost(c *gin.Context) {
 	_ = database.DB.QueryRow(`SELECT token_balance FROM profiles WHERE id = $1`, scope.UserID).Scan(&currentBalance)
 
 	c.JSON(http.StatusOK, gin.H{
-		"exam_id":            examID,
-		"status":             currentStatus,
-		"total_questions":    totalQuestions,
-		"teacher_type":       scope.TeacherType,
-		"base_cost":          cost.BaseCost,
-		"manual_extra_cost":  cost.ManualExtraCost,
-		"total_cost":         cost.TotalCost,
-		"current_balance":    currentBalance,
-		"sufficient":         currentBalance >= cost.TotalCost,
-		"breakdown":          cost.Breakdown,
+		"exam_id":           examID,
+		"status":            currentStatus,
+		"total_questions":   totalQuestions,
+		"teacher_type":      scope.TeacherType,
+		"base_cost":         cost.BaseCost,
+		"manual_extra_cost": cost.ManualExtraCost,
+		"total_cost":        cost.TotalCost,
+		"current_balance":   currentBalance,
+		"sufficient":        currentBalance >= cost.TotalCost,
+		"breakdown":         cost.Breakdown,
 	})
 }
-
 
 func PublishPersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -524,14 +532,13 @@ func PublishPersonalExam(c *gin.Context) {
 	_ = database.DB.QueryRow(`SELECT token_balance FROM profiles WHERE id = $1`, scope.UserID).Scan(&newBalance)
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":         "Ujian berhasil dipublikasikan",
-		"exam_id":         examID,
-		"charged":         cost.TotalCost,
-		"new_balance":     newBalance,
-		"breakdown":       cost.Breakdown,
+		"message":     "Ujian berhasil dipublikasikan",
+		"exam_id":     examID,
+		"charged":     cost.TotalCost,
+		"new_balance": newBalance,
+		"breakdown":   cost.Breakdown,
 	})
 }
-
 
 func ArchivePersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -561,7 +568,6 @@ func ArchivePersonalExam(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Ujian berhasil diarsipkan"})
 }
-
 
 func DeletePersonalExam(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)

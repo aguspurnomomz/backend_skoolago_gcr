@@ -6,11 +6,10 @@ import (
 	"net/http"
 	"strings"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
-
 
 type RegisterRFIDRequest struct {
 	StudentID string `json:"student_id" binding:"required"`
@@ -43,7 +42,6 @@ type CreateDeviceRequest struct {
 	DeviceType         string `json:"device_type"`
 	DefaultSessionMode string `json:"default_session_mode"`
 }
-
 
 func normalizeRFIDUID(uid string) string {
 	uid = strings.ToUpper(strings.TrimSpace(uid))
@@ -499,7 +497,6 @@ func processAttendanceScan(
 		RecordID:     recordID,
 	}, nil
 }
-
 
 func nullIfEmptyStr(s string) interface{} {
 	if s == "" {

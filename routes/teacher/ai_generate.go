@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/routes/helpers"
-	tokensvc "gembongan_dev_backend/routes/token"
+	"teach_partner_dev/database"
+	"teach_partner_dev/routes/helpers"
+	tokensvc "teach_partner_dev/routes/token"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/generative-ai-go/genai"
@@ -37,6 +37,7 @@ type GenerateAIWithChargeRequest struct {
 // Idempotency:
 //   - Pakai request_id dari client (UUID) sebagai idempotency_key
 //   - Kalau client retry dengan request_id sama → tidak double-charge
+//
 // ==========================================
 func GenerateQuestionsWithCharge(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -66,7 +67,6 @@ func GenerateQuestionsWithCharge(c *gin.Context) {
 
 	// Generate request_id unik untuk idempotency & tracking
 	requestID := uuid.New().String()
-
 
 	var txID string
 	if totalCost > 0 {
@@ -113,7 +113,6 @@ func GenerateQuestionsWithCharge(c *gin.Context) {
 		txID = result.TransactionID
 	}
 
-
 	questions, aiErr := callGeminiAI(apiKey, req)
 
 	if aiErr != nil {
@@ -136,8 +135,8 @@ func GenerateQuestionsWithCharge(c *gin.Context) {
 		}
 
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"error":      "Gagal men-generate soal dari AI: " + aiErr.Error(),
-			"refunded":   totalCost > 0,
+			"error":         "Gagal men-generate soal dari AI: " + aiErr.Error(),
+			"refunded":      totalCost > 0,
 			"refund_amount": totalCost,
 		})
 		return
@@ -159,7 +158,6 @@ func GenerateQuestionsWithCharge(c *gin.Context) {
 		"cost_per_batch": costPer5,
 	})
 }
-
 
 func callGeminiAI(apiKey string, req GenerateAIWithChargeRequest) ([]map[string]any, error) {
 	ctx := context.Background()
@@ -206,13 +204,11 @@ func callGeminiAI(apiKey string, req GenerateAIWithChargeRequest) ([]map[string]
 		jsonStr += fmt.Sprintf("%v", part)
 	}
 
-
 	jsonStr = strings.TrimSpace(jsonStr)
 	jsonStr = strings.TrimPrefix(jsonStr, "```json")
 	jsonStr = strings.TrimPrefix(jsonStr, "```")
 	jsonStr = strings.TrimSuffix(jsonStr, "```")
 	jsonStr = strings.TrimSpace(jsonStr)
-
 
 	var questions []map[string]any
 	if err := json.Unmarshal([]byte(jsonStr), &questions); err != nil {
@@ -227,14 +223,12 @@ func callGeminiAI(apiKey string, req GenerateAIWithChargeRequest) ([]map[string]
 	return questions, nil
 }
 
-
 func truncateString(s string, maxLen int) string {
 	if len(s) <= maxLen {
 		return s
 	}
 	return s[:maxLen] + "..."
 }
-
 
 func GetAIGenerateCost(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -271,7 +265,6 @@ func GetAIGenerateCost(c *gin.Context) {
 		"teacher_type":    scope.TeacherType,
 	})
 }
-
 
 var _ = sql.ErrNoRows
 var _ = time.Now

@@ -1,4 +1,4 @@
-module gembongan_dev_backend
+module teach_partner_dev
 
 go 1.25.5
 

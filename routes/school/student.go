@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -91,8 +91,12 @@ func GetStudents(c *gin.Context) {
 			&s.ID, &s.FullName, &s.StudentNumber, &s.NISN, &s.JenisKelamin,
 			&s.IsActive, &s.CreatedAt, &subGroupID, &s.SubClassName, &classGroupID, &s.ClassGroupName, &s.ClassGroupType,
 		); err == nil {
-			if subGroupID.Valid { s.ClassSubGroupID = &subGroupID.String }
-			if classGroupID.Valid { s.ClassGroupID = &classGroupID.String }
+			if subGroupID.Valid {
+				s.ClassSubGroupID = &subGroupID.String
+			}
+			if classGroupID.Valid {
+				s.ClassGroupID = &classGroupID.String
+			}
 			students = append(students, s)
 		}
 	}
@@ -178,10 +182,14 @@ func UpdateStudent(c *gin.Context) {
 	}
 
 	var isActive interface{} = nil
-	if req.IsActive != nil { isActive = *req.IsActive }
+	if req.IsActive != nil {
+		isActive = *req.IsActive
+	}
 
 	var subGroupID interface{} = nil
-	if req.ClassSubGroupID != "" { subGroupID = req.ClassSubGroupID }
+	if req.ClassSubGroupID != "" {
+		subGroupID = req.ClassSubGroupID
+	}
 
 	result, err := database.DB.Exec(`
 		UPDATE students SET

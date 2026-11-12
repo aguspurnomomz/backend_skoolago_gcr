@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -313,7 +313,6 @@ func UpdateSchoolStatus(c *gin.Context) {
 		return
 	}
 	defer tx.Rollback()
-
 
 	_, err = tx.Exec(`UPDATE schools SET is_active = $1, updated_at = NOW() WHERE id = $2`,
 		req.IsActive, schoolID)

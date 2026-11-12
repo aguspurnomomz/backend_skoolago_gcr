@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -394,7 +394,7 @@ func RemoveStudentFromRoom(c *gin.Context) {
 		return
 	}
 
-	scheduleID := c.Param("id") 
+	scheduleID := c.Param("id")
 	roomID := c.Param("roomId")
 	studentID := c.Param("studentId")
 
@@ -495,11 +495,11 @@ func GetExamCardsData(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"school_name": schoolName,
 		"exam_info": gin.H{
-			"title":       examTitle,
-			"subject":     subject,
-			"date":        scheduleDate.Format("2006-01-02"),
-			"start_time":  startTime.Format("15:04"),
-			"end_time":    endTime.Format("15:04"),
+			"title":      examTitle,
+			"subject":    subject,
+			"date":       scheduleDate.Format("2006-01-02"),
+			"start_time": startTime.Format("15:04"),
+			"end_time":   endTime.Format("15:04"),
 		},
 		"total_cards": len(cards),
 		"cards":       cards,
@@ -659,8 +659,8 @@ func AutoAssignStudentsToRooms(c *gin.Context) {
 	tx.Commit()
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":  fmt.Sprintf("%d siswa berhasil didistribusikan ke %d ruangan", inserted, len(rooms)),
-		"inserted": inserted,
+		"message":    fmt.Sprintf("%d siswa berhasil didistribusikan ke %d ruangan", inserted, len(rooms)),
+		"inserted":   inserted,
 		"rooms_used": len(rooms),
 	})
 }

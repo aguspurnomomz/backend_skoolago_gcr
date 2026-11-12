@@ -5,9 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 )
-
 
 type PublishCost struct {
 	BaseCost        int             `json:"base_cost"`
@@ -15,7 +14,6 @@ type PublishCost struct {
 	TotalCost       int             `json:"total_cost"`
 	Breakdown       json.RawMessage `json:"breakdown"`
 }
-
 
 func GetFeatureCost(featureKey, teacherType string) int {
 	var cost int
@@ -29,7 +27,6 @@ func GetFeatureCost(featureKey, teacherType string) int {
 	}
 	return cost
 }
-
 
 func CalculatePublishCost(teacherType string, totalQuestions int) (*PublishCost, error) {
 	var pc PublishCost
@@ -57,7 +54,6 @@ func CalculatePublishCost(teacherType string, totalQuestions int) (*PublishCost,
 	return &pc, nil
 }
 
-
 func GetUserTeacherType(userID string) (string, error) {
 	var t string
 	err := database.DB.QueryRow(
@@ -67,7 +63,7 @@ func GetUserTeacherType(userID string) (string, error) {
 
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return "b2c", nil 
+			return "b2c", nil
 		}
 		return "", fmt.Errorf("gagal get teacher_type: %w", err)
 	}

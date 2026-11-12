@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -323,7 +323,9 @@ func CreateSubClass(c *gin.Context) {
 
 	var subID string
 	var homeroomTeacher interface{} = nil
-	if req.HomeroomTeacherID != "" { homeroomTeacher = req.HomeroomTeacherID }
+	if req.HomeroomTeacherID != "" {
+		homeroomTeacher = req.HomeroomTeacherID
+	}
 
 	err = database.DB.QueryRow(`
 		INSERT INTO class_sub_groups (class_group_id, school_id, name, code, capacity, homeroom_teacher_id, notes)
@@ -357,10 +359,14 @@ func UpdateSubClass(c *gin.Context) {
 	}
 
 	var homeroomTeacher interface{} = nil
-	if req.HomeroomTeacherID != "" { homeroomTeacher = req.HomeroomTeacherID }
+	if req.HomeroomTeacherID != "" {
+		homeroomTeacher = req.HomeroomTeacherID
+	}
 
 	var isActive interface{} = nil
-	if req.IsActive != nil { isActive = *req.IsActive }
+	if req.IsActive != nil {
+		isActive = *req.IsActive
+	}
 
 	result, err := database.DB.Exec(`
 		UPDATE class_sub_groups SET

@@ -4,19 +4,18 @@ import (
 	"database/sql"
 	"strings"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 )
-
 
 func enqueueWANotification(
 	schoolID, studentID, sessionID, recordID, eventType, attendanceStatus string,
 ) {
-	
+
 	validEvents := map[string]bool{
-		"check_in":    true,
-		"check_out":   true,
+		"check_in":  true,
+		"check_out": true,
 	}
-	
+
 	eventKey := eventType
 	if eventType == "check_in" && attendanceStatus == "late" {
 		eventKey = "late"

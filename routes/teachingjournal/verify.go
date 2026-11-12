@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -58,23 +58,28 @@ func ListSchoolJournals(c *gin.Context) {
 
 	if v := c.Query("teacher_id"); v != "" {
 		query += fmt.Sprintf(" AND tj.teacher_id = $%d::uuid", idx)
-		args = append(args, v); idx++
+		args = append(args, v)
+		idx++
 	}
 	if v := c.Query("class_sub_group_id"); v != "" {
 		query += fmt.Sprintf(" AND tj.class_sub_group_id = $%d::uuid", idx)
-		args = append(args, v); idx++
+		args = append(args, v)
+		idx++
 	}
 	if v := c.Query("from"); v != "" {
 		query += fmt.Sprintf(" AND tj.journal_date >= $%d::date", idx)
-		args = append(args, v); idx++
+		args = append(args, v)
+		idx++
 	}
 	if v := c.Query("to"); v != "" {
 		query += fmt.Sprintf(" AND tj.journal_date <= $%d::date", idx)
-		args = append(args, v); idx++
+		args = append(args, v)
+		idx++
 	}
 	if v := c.Query("status"); v != "" {
 		query += fmt.Sprintf(" AND tj.status = $%d", idx)
-		args = append(args, v); idx++
+		args = append(args, v)
+		idx++
 	}
 
 	query += " ORDER BY tj.journal_date DESC, tj.period_start ASC LIMIT 1000"
@@ -87,19 +92,19 @@ func ListSchoolJournals(c *gin.Context) {
 	defer rows.Close()
 
 	type Item struct {
-		ID              string `json:"id"`
-		JournalDate     string `json:"journal_date"`
-		SubjectName     string `json:"subject_name"`
-		ClassName       string `json:"class_name"`
-		PeriodStart     int    `json:"period_start"`
-		PeriodEnd       int    `json:"period_end"`
-		Topic           string `json:"topic"`
-		Method          string `json:"method"`
-		Status          string `json:"status"`
-		TeacherName     string `json:"teacher_name"`
-		TeacherNIP      string `json:"teacher_nip"`
-		SubmittedAt     any    `json:"submitted_at"`
-		VerifiedAt      any    `json:"verified_at"`
+		ID          string `json:"id"`
+		JournalDate string `json:"journal_date"`
+		SubjectName string `json:"subject_name"`
+		ClassName   string `json:"class_name"`
+		PeriodStart int    `json:"period_start"`
+		PeriodEnd   int    `json:"period_end"`
+		Topic       string `json:"topic"`
+		Method      string `json:"method"`
+		Status      string `json:"status"`
+		TeacherName string `json:"teacher_name"`
+		TeacherNIP  string `json:"teacher_nip"`
+		SubmittedAt any    `json:"submitted_at"`
+		VerifiedAt  any    `json:"verified_at"`
 	}
 
 	list := []Item{}
@@ -162,14 +167,14 @@ func GetSchoolJournalRecap(c *gin.Context) {
 	defer rows.Close()
 
 	type Item struct {
-		TeacherID    string `json:"teacher_id"`
-		TeacherName  string `json:"teacher_name"`
-		TeacherNIP   string `json:"teacher_nip"`
-		Total        int    `json:"total"`
-		Draft        int    `json:"draft"`
-		Submitted    int    `json:"submitted"`
-		Verified     int    `json:"verified"`
-		Rejected     int    `json:"rejected"`
+		TeacherID   string `json:"teacher_id"`
+		TeacherName string `json:"teacher_name"`
+		TeacherNIP  string `json:"teacher_nip"`
+		Total       int    `json:"total"`
+		Draft       int    `json:"draft"`
+		Submitted   int    `json:"submitted"`
+		Verified    int    `json:"verified"`
+		Rejected    int    `json:"rejected"`
 	}
 
 	list := []Item{}

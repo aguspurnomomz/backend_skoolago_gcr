@@ -7,13 +7,12 @@ import (
 	"strconv"
 	"time"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/middleware"
+	"teach_partner_dev/database"
+	"teach_partner_dev/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 )
 
-// GET /api/school-admin/timetables
 func ListTimetables(c *gin.Context) {
 	schoolID, err := middleware.GetSchoolIDFromUser(c)
 	if err != nil {
@@ -113,7 +112,7 @@ func ListTimetables(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"total": len(list), "timetables": list})
 }
 
-//POST /api/school-admin/timetables
+// POST /api/school-admin/timetables
 func CreateTimetable(c *gin.Context) {
 	schoolID, err := middleware.GetSchoolIDFromUser(c)
 	if err != nil {

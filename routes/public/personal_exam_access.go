@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
+
 	"github.com/gin-gonic/gin"
 )
-
 
 type StartPersonalExamRequest struct {
 	AccessCode string `json:"access_code" binding:"required"`
@@ -24,7 +24,6 @@ type SubmitPersonalExamRequest struct {
 	TimeSpentSeconds int               `json:"time_spent_seconds"`
 }
 
-
 func GetPersonalExamByCode(c *gin.Context) {
 	code := strings.ToUpper(strings.TrimSpace(c.Param("code")))
 	if code == "" {
@@ -33,19 +32,19 @@ func GetPersonalExamByCode(c *gin.Context) {
 	}
 
 	var (
-		participantID      string
-		examID             string
-		examTitle          string
-		examSubject        string
-		examDescription    sql.NullString
-		durationMinutes    int
-		totalQuestions     int
-		passingScore       sql.NullFloat64
-		examStatus         string
-		studentName        string
-		studentNumber      sql.NullString
-		expiresAt          sql.NullTime
-		submissionID       sql.NullString
+		participantID   string
+		examID          string
+		examTitle       string
+		examSubject     string
+		examDescription sql.NullString
+		durationMinutes int
+		totalQuestions  int
+		passingScore    sql.NullFloat64
+		examStatus      string
+		studentName     string
+		studentNumber   sql.NullString
+		expiresAt       sql.NullTime
+		submissionID    sql.NullString
 	)
 
 	err := database.DB.QueryRow(`
@@ -99,31 +98,29 @@ func GetPersonalExamByCode(c *gin.Context) {
 		return
 	}
 
-
 	if submissionID.Valid {
 		c.JSON(http.StatusConflict, gin.H{
-			"error":          "Anda sudah mengumpulkan ujian ini",
-			"has_submitted":  true,
+			"error":         "Anda sudah mengumpulkan ujian ini",
+			"has_submitted": true,
 		})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"valid":             true,
-		"participant_id":    participantID,
-		"exam_id":           examID,
-		"exam_title":        examTitle,
-		"exam_subject":      examSubject,
-		"exam_description":  examDescription.String,
-		"duration_minutes":  durationMinutes,
-		"total_questions":   totalQuestions,
-		"passing_score":     passingScore.Float64,
-		"student_name":      studentName,
-		"student_number":    studentNumber.String,
-		"has_submitted":     false,
+		"valid":            true,
+		"participant_id":   participantID,
+		"exam_id":          examID,
+		"exam_title":       examTitle,
+		"exam_subject":     examSubject,
+		"exam_description": examDescription.String,
+		"duration_minutes": durationMinutes,
+		"total_questions":  totalQuestions,
+		"passing_score":    passingScore.Float64,
+		"student_name":     studentName,
+		"student_number":   studentNumber.String,
+		"has_submitted":    false,
 	})
 }
-
 
 func StartPersonalExam(c *gin.Context) {
 	var req StartPersonalExamRequest
@@ -135,18 +132,18 @@ func StartPersonalExam(c *gin.Context) {
 	code := strings.ToUpper(strings.TrimSpace(req.AccessCode))
 
 	var (
-		participantID      string
-		examID             string
-		studentID          string
-		studentName        string
-		durationMinutes    int
-		totalQuestions     int
-		passingScore       sql.NullFloat64
-		examStatus         string
-		questionsJSON      []byte
-		scoringConfig      []byte
-		expiresAt          sql.NullTime
-		submissionID       sql.NullString
+		participantID   string
+		examID          string
+		studentID       string
+		studentName     string
+		durationMinutes int
+		totalQuestions  int
+		passingScore    sql.NullFloat64
+		examStatus      string
+		questionsJSON   []byte
+		scoringConfig   []byte
+		expiresAt       sql.NullTime
+		submissionID    sql.NullString
 	)
 
 	err := database.DB.QueryRow(`
@@ -333,7 +330,6 @@ func StartPersonalExam(c *gin.Context) {
 	})
 }
 
-
 func SubmitPersonalExam(c *gin.Context) {
 	var req SubmitPersonalExamRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -342,13 +338,13 @@ func SubmitPersonalExam(c *gin.Context) {
 	}
 
 	var (
-		sessionID    string
-		examID       string
-		studentID    string
-		ownerUserID  string
-		studentName  string
-		startedAt    time.Time
-		submittedAt  sql.NullTime
+		sessionID   string
+		examID      string
+		studentID   string
+		ownerUserID string
+		studentName string
+		startedAt   time.Time
+		submittedAt sql.NullTime
 	)
 
 	err := database.DB.QueryRow(`
@@ -480,16 +476,15 @@ func SubmitPersonalExam(c *gin.Context) {
 	`, sessionID)
 
 	c.JSON(http.StatusOK, gin.H{
-		"submission_id": submissionID,
-		"total_score":   totalScore,
-		"max_score":     maxScore,
-		"percentage":    percentage,
-		"is_passed":     percentage >= passingScore.Float64,
+		"submission_id":     submissionID,
+		"total_score":       totalScore,
+		"max_score":         maxScore,
+		"percentage":        percentage,
+		"is_passed":         percentage >= passingScore.Float64,
 		"has_pending_essay": hasEssay,
-		"message":       "Jawaban berhasil dikumpulkan. Essay akan dinilai oleh guru.",
+		"message":           "Jawaban berhasil dikumpulkan. Essay akan dinilai oleh guru.",
 	})
 }
-
 
 func GetPersonalExamResult(c *gin.Context) {
 	sessionToken := c.Param("sessionToken")
@@ -532,7 +527,6 @@ func GetPersonalExamResult(c *gin.Context) {
 		"submitted_at":  submittedAt.Time,
 	})
 }
-
 
 func generatePublicSessionToken() string {
 	const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"

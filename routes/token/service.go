@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 )
 
 type ChargeResult struct {
@@ -15,7 +15,6 @@ type ChargeResult struct {
 	Message       string `json:"message"`
 	TransactionID string `json:"transaction_id,omitempty"`
 }
-
 
 func ChargeTokens(
 	userID string,
@@ -27,7 +26,6 @@ func ChargeTokens(
 	metadata map[string]interface{},
 ) (*ChargeResult, error) {
 
-	
 	var refID interface{} = nil
 	if referenceID != nil && *referenceID != "" {
 		refID = *referenceID
@@ -38,7 +36,6 @@ func ChargeTokens(
 		idemKey = *idempotencyKey
 	}
 
-	
 	metaBytes, _ := json.Marshal(metadata)
 	if metaBytes == nil {
 		metaBytes = []byte("{}")
@@ -69,7 +66,6 @@ func ChargeTokens(
 		result.TransactionID = txID.String
 	}
 
-
 	if !result.Success {
 		if containsInsuffient(result.Message) {
 			return &result, ErrInsufficientToken
@@ -80,7 +76,6 @@ func ChargeTokens(
 	return &result, nil
 }
 
-
 var ErrInsufficientToken = fmt.Errorf("token tidak cukup")
 
 func containsInsuffient(msg string) bool {
@@ -88,10 +83,10 @@ func containsInsuffient(msg string) bool {
 }
 
 func contains(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || 
-		(len(s) > len(substr) && (s[:len(substr)] == substr || 
-		 s[len(s)-len(substr):] == substr ||
-		 containsMiddle(s, substr))))
+	return len(s) >= len(substr) && (s == substr ||
+		(len(s) > len(substr) && (s[:len(substr)] == substr ||
+			s[len(s)-len(substr):] == substr ||
+			containsMiddle(s, substr))))
 }
 
 func containsMiddle(s, substr string) bool {
@@ -103,10 +98,9 @@ func containsMiddle(s, substr string) bool {
 	return false
 }
 
-
 func RefundTokens(
 	userID string,
-	amount int, 
+	amount int,
 	action string,
 	referenceType string,
 	referenceID string,
@@ -135,7 +129,6 @@ func RefundTokens(
 
 	return success, newBalance, nil
 }
-
 
 func ChargePublishExam(
 	userID string,
@@ -187,8 +180,8 @@ func ChargePublishExam(
 			&examID,
 			&idempotencyExtra,
 			map[string]interface{}{
-				"exam_id":             examID,
-				"total_questions":     totalQuestions,
+				"exam_id":                 examID,
+				"total_questions":         totalQuestions,
 				"manual_extra_multiplier": cost.ManualExtraCost / GetFeatureCost("manual_extra_25q", teacherType),
 			},
 		)

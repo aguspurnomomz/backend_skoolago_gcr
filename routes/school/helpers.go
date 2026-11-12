@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
+
 	"github.com/gin-gonic/gin"
 )
-
-
 
 func parseTimeString(s string) (time.Time, error) {
 	if s == "" {

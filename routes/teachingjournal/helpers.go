@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -122,7 +122,6 @@ func validateTeacherOwnsSlot(userID, entryID, journalDate string) (*journalSlotC
 	ctx.ClassSubGroupID = classSubGroupID.String
 	ctx.ScheduledStart = startTime.String
 	ctx.ScheduledEnd = endTime.String
-
 
 	t, err := time.Parse("2006-01-02", journalDate)
 	if err != nil {

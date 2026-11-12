@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/middleware" 
+	"teach_partner_dev/database"
+	"teach_partner_dev/internal/middleware"
 
 	"github.com/gin-gonic/gin"
 )

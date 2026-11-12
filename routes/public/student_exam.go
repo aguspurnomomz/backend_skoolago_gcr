@@ -8,11 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
-
 
 type StartExamRequest struct {
 	NISN        string `json:"nisn" binding:"required"`
@@ -62,7 +61,6 @@ func writeInternalError(c *gin.Context, publicMsg string, internalErr error) {
 		},
 	})
 }
-
 
 // GET /api/exam/session-questions
 func GetExamSessionQuestions(c *gin.Context) {
@@ -554,22 +552,22 @@ func StartExam(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"session_token":    sessionToken,
-		"schedule_id":      scheduleID,
-		"exam_id":          examID,
-		"student_id":       studentID,
-		"student_name":     actualName,
-		"student_nisn":     actualNISN,
-		"exam_title":       examTitle,
-		"exam_subject":     subject,
-		"duration_minutes": examConfig.DurationMinutes,
-		"passing_score":    examConfig.PassingScore,
-		"total_score":      examConfig.TotalScore,
-		"started_at":       now.Format(time.RFC3339),
-		"expires_at":       expiresAt.Format(time.RFC3339),
-		"server_time":      now.Format(time.RFC3339),
+		"session_token":     sessionToken,
+		"schedule_id":       scheduleID,
+		"exam_id":           examID,
+		"student_id":        studentID,
+		"student_name":      actualName,
+		"student_nisn":      actualNISN,
+		"exam_title":        examTitle,
+		"exam_subject":      subject,
+		"duration_minutes":  examConfig.DurationMinutes,
+		"passing_score":     examConfig.PassingScore,
+		"total_score":       examConfig.TotalScore,
+		"started_at":        now.Format(time.RFC3339),
+		"expires_at":        expiresAt.Format(time.RFC3339),
+		"server_time":       now.Format(time.RFC3339),
 		"remaining_seconds": remainingSeconds,
-		"questions":        questions,
+		"questions":         questions,
 	})
 }
 

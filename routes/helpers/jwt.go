@@ -2,12 +2,12 @@ package helpers
 
 import (
 	"fmt"
-	"os"
-	"strings"
 	"log"
 	"net/http"
+	"os"
+	"strings"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -84,64 +84,64 @@ func AdminAuthMiddleware() gin.HandlerFunc {
 		}
 
 		adminIDFloat, ok := claims["admin_id"].(float64)
-			if !ok {
-				c.JSON(http.StatusUnauthorized, gin.H{
-					"error": gin.H{
-						"code":    "INVALID_TOKEN",
-						"message": "Token tidak valid",
-					},
-				})
-				c.Abort()
-				return
-			}
-			adminID := int(adminIDFloat)
+		if !ok {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": gin.H{
+					"code":    "INVALID_TOKEN",
+					"message": "Token tidak valid",
+				},
+			})
+			c.Abort()
+			return
+		}
+		adminID := int(adminIDFloat)
 
-			jwtVersionFloat, ok := claims["token_version"].(float64)
-			if !ok {
-				// Token lama (sebelum implementasi token_version) → paksa re-login
-				c.JSON(http.StatusUnauthorized, gin.H{
-					"error": gin.H{
-						"code":    "TOKEN_EXPIRED",
-						"message": "Sesi Anda telah berakhir. Silakan login ulang.",
-					},
-				})
-				c.Abort()
-				return
-			}
-			jwtVersion := int(jwtVersionFloat)
+		jwtVersionFloat, ok := claims["token_version"].(float64)
+		if !ok {
+			// Token lama (sebelum implementasi token_version) → paksa re-login
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": gin.H{
+					"code":    "TOKEN_EXPIRED",
+					"message": "Sesi Anda telah berakhir. Silakan login ulang.",
+				},
+			})
+			c.Abort()
+			return
+		}
+		jwtVersion := int(jwtVersionFloat)
 
-			var dbVersion int
-			err = database.DB.QueryRow(
-				`SELECT COALESCE(token_version, 1) FROM super_admins WHERE id = $1`,
-				adminID,
-			).Scan(&dbVersion)
-			if err != nil {
-				// Fail-safe: kalau tidak bisa cek, reject
-				log.Printf("[AUTH] Gagal cek token_version untuk admin_id=%d: %v", adminID, err)
-				c.JSON(http.StatusUnauthorized, gin.H{
-					"error": gin.H{
-						"code":    "INVALID_TOKEN",
-						"message": "Token tidak valid",
-					},
-				})
-				c.Abort()
-				return
-			}
+		var dbVersion int
+		err = database.DB.QueryRow(
+			`SELECT COALESCE(token_version, 1) FROM super_admins WHERE id = $1`,
+			adminID,
+		).Scan(&dbVersion)
+		if err != nil {
+			// Fail-safe: kalau tidak bisa cek, reject
+			log.Printf("[AUTH] Gagal cek token_version untuk admin_id=%d: %v", adminID, err)
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": gin.H{
+					"code":    "INVALID_TOKEN",
+					"message": "Token tidak valid",
+				},
+			})
+			c.Abort()
+			return
+		}
 
-			if jwtVersion != dbVersion {
-				c.JSON(http.StatusUnauthorized, gin.H{
-					"error": gin.H{
-						"code":    "TOKEN_REVOKED",
-						"message": "Sesi Anda telah berakhir karena kata sandi telah diubah. Silakan login ulang.",
-					},
-				})
-				c.Abort()
-				return
-			}
+		if jwtVersion != dbVersion {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"error": gin.H{
+					"code":    "TOKEN_REVOKED",
+					"message": "Sesi Anda telah berakhir karena kata sandi telah diubah. Silakan login ulang.",
+				},
+			})
+			c.Abort()
+			return
+		}
 
-			c.Set("admin_email", claims["email"])
-			c.Set("admin_id", adminID)
+		c.Set("admin_email", claims["email"])
+		c.Set("admin_id", adminID)
 
-			c.Next()
+		c.Next()
 	}
 }

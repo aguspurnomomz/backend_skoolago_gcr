@@ -12,15 +12,13 @@ import (
 	"strconv"
 	"time"
 
-	"gembongan_dev_backend/database" 
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
-
-// getJWTAdminSecret 
 func getJWTAdminSecret() ([]byte, error) {
 	secret := os.Getenv("JWT_ADMIN_SECRET")
 	if secret == "" {
@@ -305,7 +303,6 @@ func Login(c *gin.Context) {
 	})
 }
 
-// POST /api/superadmin/change-password
 func ChangePassword(c *gin.Context) {
 	var adminID int
 

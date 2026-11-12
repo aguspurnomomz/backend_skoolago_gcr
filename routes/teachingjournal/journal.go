@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 	"time"
+
 	"github.com/lib/pq"
 
 	"github.com/gin-gonic/gin"
@@ -101,7 +102,7 @@ func GetTeacherSchedule(c *gin.Context) {
 		Room             string        `json:"room"`
 		JournalID        string        `json:"journal_id"`
 		JournalStatus    string        `json:"journal_status"`
-		Students         []StudentItem `json:"students"` 
+		Students         []StudentItem `json:"students"`
 	}
 
 	items := []SlotItem{}
@@ -121,7 +122,7 @@ func GetTeacherSchedule(c *gin.Context) {
 				s.JournalStatus = tjStatus.String
 			}
 
-			s.Students = []StudentItem{} 
+			s.Students = []StudentItem{}
 			if s.ClassSubGroupID != "" {
 				studentRows, err := database.DB.Query(`
 					SELECT id, full_name, COALESCE(nisn, '') 
@@ -223,9 +224,13 @@ func CreateTeachingJournal(c *gin.Context) {
 	}
 
 	dailyScores := req.DailyScores
-	if len(dailyScores) == 0 { dailyScores = []byte("[]") }
+	if len(dailyScores) == 0 {
+		dailyScores = []byte("[]")
+	}
 	studentDevs := req.StudentDevelopments
-	if len(studentDevs) == 0 { studentDevs = []byte("[]") }
+	if len(studentDevs) == 0 {
+		studentDevs = []byte("[]")
+	}
 
 	var journalID string
 	err = database.DB.QueryRow(`
@@ -284,6 +289,7 @@ func CreateTeachingJournal(c *gin.Context) {
 		"status":     "draft",
 	})
 }
+
 // GET /api/teacher/journals?from=&to=&subject_id=&status=&q=
 func ListTeacherJournals(c *gin.Context) {
 	userID, exists := c.Get("user_id")
@@ -346,20 +352,20 @@ func ListTeacherJournals(c *gin.Context) {
 	defer rows.Close()
 
 	type Item struct {
-		ID               string     `json:"id"`
-		JournalDate      string     `json:"journal_date"`
-		SubjectName      string     `json:"subject_name"`
-		ClassName        string     `json:"class_name"`
-		PeriodStart      int        `json:"period_start"`
-		PeriodEnd        int        `json:"period_end"`
-		Topic            string     `json:"topic"`
-		Method           string     `json:"method"`
-		Status           string     `json:"status"`
-		AttendanceCount  *int       `json:"student_attendance_count"`
-		TotalStudents    *int       `json:"total_students"`
-		SubmittedAt      *time.Time `json:"submitted_at"`
-		VerifiedAt       *time.Time `json:"verified_at"`
-		CreatedAt        time.Time  `json:"created_at"`
+		ID              string     `json:"id"`
+		JournalDate     string     `json:"journal_date"`
+		SubjectName     string     `json:"subject_name"`
+		ClassName       string     `json:"class_name"`
+		PeriodStart     int        `json:"period_start"`
+		PeriodEnd       int        `json:"period_end"`
+		Topic           string     `json:"topic"`
+		Method          string     `json:"method"`
+		Status          string     `json:"status"`
+		AttendanceCount *int       `json:"student_attendance_count"`
+		TotalStudents   *int       `json:"total_students"`
+		SubmittedAt     *time.Time `json:"submitted_at"`
+		VerifiedAt      *time.Time `json:"verified_at"`
+		CreatedAt       time.Time  `json:"created_at"`
 	}
 
 	list := []Item{}
@@ -374,10 +380,20 @@ func ListTeacherJournals(c *gin.Context) {
 			&att, &tot, &sub, &ver, &it.CreatedAt,
 		); err == nil {
 			it.JournalDate = d.Format("2006-01-02")
-			if att.Valid { v := int(att.Int64); it.AttendanceCount = &v }
-			if tot.Valid { v := int(tot.Int64); it.TotalStudents = &v }
-			if sub.Valid { it.SubmittedAt = &sub.Time }
-			if ver.Valid { it.VerifiedAt = &ver.Time }
+			if att.Valid {
+				v := int(att.Int64)
+				it.AttendanceCount = &v
+			}
+			if tot.Valid {
+				v := int(tot.Int64)
+				it.TotalStudents = &v
+			}
+			if sub.Valid {
+				it.SubmittedAt = &sub.Time
+			}
+			if ver.Valid {
+				it.VerifiedAt = &ver.Time
+			}
 			list = append(list, it)
 		}
 	}
@@ -420,27 +436,26 @@ func GetTeachingJournal(c *gin.Context) {
 		verifiedAt     sql.NullTime
 		verificationBy sql.NullString
 		verificationNt sql.NullString
-		
+
 		// Tipe data aman untuk NULL
-		attachmentsRaw sql.NullString 
-		tagsRaw        pq.StringArray 
-		
+		attachmentsRaw sql.NullString
+		tagsRaw        pq.StringArray
+
 		status           sql.NullString
 		createdAt        sql.NullTime
 		updatedAt        sql.NullTime
 		timetableEntryID sql.NullString
 		classSubGroupID  sql.NullString
 		subjectID        sql.NullString
-		
+
 		dailyScoresRaw sql.NullString
 		studentDevsRaw sql.NullString
 		obstacles      sql.NullString
 		solutions      sql.NullString
 		bkFollowUp     sql.NullBool
 
-		periodStart	   sql.NullString
-		periodEnd	   sql.NullString
-	
+		periodStart sql.NullString
+		periodEnd   sql.NullString
 	)
 
 	err = database.DB.QueryRow(`
@@ -491,7 +506,7 @@ func GetTeachingJournal(c *gin.Context) {
 	if dailyScoresRaw.Valid && dailyScoresRaw.String != "" {
 		_ = json.Unmarshal([]byte(dailyScoresRaw.String), &dailyScores)
 	}
-	
+
 	var studentDevs []map[string]any
 	if studentDevsRaw.Valid && studentDevsRaw.String != "" {
 		_ = json.Unmarshal([]byte(studentDevsRaw.String), &studentDevs)
@@ -516,7 +531,7 @@ func GetTeachingJournal(c *gin.Context) {
 		for id := range studentIDs {
 			ids = append(ids, id)
 		}
-		
+
 		query := `SELECT id, full_name FROM students WHERE id = ANY($1)`
 		rows, err := database.DB.Query(query, pq.Array(ids))
 		if err == nil {
@@ -636,9 +651,13 @@ func UpdateTeachingJournal(c *gin.Context) {
 	}
 
 	dailyScores := req.DailyScores
-	if len(dailyScores) == 0 { dailyScores = []byte("[]") }
+	if len(dailyScores) == 0 {
+		dailyScores = []byte("[]")
+	}
 	studentDevs := req.StudentDevelopments
-	if len(studentDevs) == 0 { studentDevs = []byte("[]") }
+	if len(studentDevs) == 0 {
+		studentDevs = []byte("[]")
+	}
 
 	_, err = database.DB.Exec(`
 		UPDATE teaching_journals SET
@@ -714,6 +733,7 @@ func SubmitTeachingJournal(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Jurnal berhasil dikumpulkan"})
 }
+
 // DELETE /api/teacher/journals/:id
 func DeleteTeachingJournal(c *gin.Context) {
 	userID, _ := c.Get("user_id")
@@ -744,6 +764,7 @@ func DeleteTeachingJournal(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Jurnal berhasil dihapus"})
 }
+
 // GET /api/teacher/journals/stats?academic_year_id=&semester=
 func GetTeacherJournalStats(c *gin.Context) {
 	userID, _ := c.Get("user_id")
@@ -809,14 +830,20 @@ func GetTeacherJournalStats(c *gin.Context) {
 }
 
 func intOrNil(v sql.NullInt64) any {
-	if v.Valid { return int(v.Int64) }
+	if v.Valid {
+		return int(v.Int64)
+	}
 	return nil
 }
 func timeOrNil(v sql.NullTime) any {
-	if v.Valid { return v.Time }
+	if v.Valid {
+		return v.Time
+	}
 	return nil
 }
 func nilIfEmpty(s string) any {
-	if strings.TrimSpace(s) == "" { return nil }
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
 	return s
 }

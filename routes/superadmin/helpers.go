@@ -3,11 +3,10 @@ package superadmin
 import (
 	"fmt"
 
-	"gembongan_dev_backend/database"
+	"teach_partner_dev/database"
 
 	"github.com/gin-gonic/gin"
 )
-
 
 func LogSuperAdminActivity(adminID int, action, ipAddress, userAgent, location, details string) {
 	query := `INSERT INTO super_admin_logs (admin_id, action, ip_address, user_agent, location, details) VALUES ($1, $2, $3, $4, $5, $6)`

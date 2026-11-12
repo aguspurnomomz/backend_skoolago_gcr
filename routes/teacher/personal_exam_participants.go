@@ -5,17 +5,15 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
-	"os"
 
-	"gembongan_dev_backend/database"
-	"gembongan_dev_backend/routes/helpers"
+	"teach_partner_dev/database"
+	"teach_partner_dev/routes/helpers"
 
 	"github.com/gin-gonic/gin"
 )
-
-
 
 type AssignParticipantsRequest struct {
 	PersonalStudentIDs []string `json:"personal_student_ids" binding:"required,min=1"`
@@ -27,22 +25,21 @@ type GenerateAccessCodesRequest struct {
 }
 
 type ParticipantItem struct {
-	ID                  string     `json:"id"`                   
-	PersonalStudentID   string     `json:"personal_student_id"`
-	FullName            string     `json:"full_name"`
-	StudentNumber       string     `json:"student_number"`
-	NISN                string     `json:"nisn"`
-	Email               string     `json:"email"`
-	AccessCode          *string    `json:"access_code"`
-	AssignedAt          time.Time  `json:"assigned_at"`
-	ExpiresAt           *time.Time `json:"expires_at"`
-	ExamURL             *string    `json:"exam_url,omitempty"`      
-	SubmissionStatus    *string    `json:"submission_status"`       
-	SubmissionID        *string    `json:"submission_id"`
-	Percentage          *float64   `json:"percentage"`
-	IsPassed            *bool      `json:"is_passed"`
+	ID                string     `json:"id"`
+	PersonalStudentID string     `json:"personal_student_id"`
+	FullName          string     `json:"full_name"`
+	StudentNumber     string     `json:"student_number"`
+	NISN              string     `json:"nisn"`
+	Email             string     `json:"email"`
+	AccessCode        *string    `json:"access_code"`
+	AssignedAt        time.Time  `json:"assigned_at"`
+	ExpiresAt         *time.Time `json:"expires_at"`
+	ExamURL           *string    `json:"exam_url,omitempty"`
+	SubmissionStatus  *string    `json:"submission_status"`
+	SubmissionID      *string    `json:"submission_id"`
+	Percentage        *float64   `json:"percentage"`
+	IsPassed          *bool      `json:"is_passed"`
 }
-
 
 func generateAccessCode() (string, error) {
 	const charset = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -58,7 +55,6 @@ func generateAccessCode() (string, error) {
 	}
 	return string(bytes), nil
 }
-
 
 func ListPersonalExamParticipants(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -130,16 +126,24 @@ func ListPersonalExamParticipants(c *gin.Context) {
 			url := fmt.Sprintf("%s/personal-exam?code=%s", baseURL, accessCode.String)
 			p.ExamURL = &url
 		}
-		if expiresAt.Valid { p.ExpiresAt = &expiresAt.Time }
-		if submissionID.Valid { p.SubmissionID = &submissionID.String }
+		if expiresAt.Valid {
+			p.ExpiresAt = &expiresAt.Time
+		}
+		if submissionID.Valid {
+			p.SubmissionID = &submissionID.String
+		}
 		if submissionStatus.Valid {
 			p.SubmissionStatus = &submissionStatus.String
 		} else {
 			s := "not_started"
 			p.SubmissionStatus = &s
 		}
-		if percentage.Valid { p.Percentage = &percentage.Float64 }
-		if isPassed.Valid { p.IsPassed = &isPassed.Bool }
+		if percentage.Valid {
+			p.Percentage = &percentage.Float64
+		}
+		if isPassed.Valid {
+			p.IsPassed = &isPassed.Bool
+		}
 
 		participants = append(participants, p)
 	}
@@ -158,14 +162,13 @@ func ListPersonalExamParticipants(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"total":         len(participants),
-		"with_code":     withCode,
-		"without_code":  withoutCode,
-		"submitted":     submittedCount,
-		"participants":  participants,
+		"total":        len(participants),
+		"with_code":    withCode,
+		"without_code": withoutCode,
+		"submitted":    submittedCount,
+		"participants": participants,
 	})
 }
-
 
 func AssignPersonalExamParticipants(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -261,7 +264,6 @@ func AssignPersonalExamParticipants(c *gin.Context) {
 	})
 }
 
-
 func RemovePersonalExamParticipant(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -305,7 +307,6 @@ func RemovePersonalExamParticipant(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Peserta berhasil dihapus dari ujian"})
 }
 
-
 func GenerateAccessCodes(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -335,7 +336,6 @@ func GenerateAccessCodes(c *gin.Context) {
 		})
 		return
 	}
-
 
 	query := `
 		SELECT ep.id FROM exam_participants ep
@@ -438,7 +438,6 @@ func GenerateAccessCodes(c *gin.Context) {
 	})
 }
 
-
 func RegenerateParticipantCode(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
 	if err != nil {
@@ -478,7 +477,9 @@ func RegenerateParticipantCode(c *gin.Context) {
 	var newCode string
 	for attempt := 0; attempt < 5; attempt++ {
 		c, err := generateAccessCode()
-		if err != nil { continue }
+		if err != nil {
+			continue
+		}
 
 		_, err = database.DB.Exec(`
 			UPDATE exam_participants SET access_code = $1
@@ -505,7 +506,6 @@ func RegenerateParticipantCode(c *gin.Context) {
 		"exam_url":    examURL,
 	})
 }
-
 
 func GetPersonalExamQRSheet(c *gin.Context) {
 	scope, err := helpers.MustGetPersonalScope(c)
@@ -594,4 +594,3 @@ func getFrontendBaseURL(c *gin.Context) string {
 	}
 	return fmt.Sprintf("%s://%s", scheme, c.Request.Host)
 }
-

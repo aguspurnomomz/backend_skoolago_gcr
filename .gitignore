@@ -1,6 +1,6 @@
 # Binary file hasil build
 # Binary Go
-server
+# server
 teach_partner_dev
 *.exe
 *.test
@@ -18,4 +18,4 @@ teach_partner_dev
 .idea/
 .vscode/
 .DS_Store
-gembongan_dev_backend
+teach_partner_dev
