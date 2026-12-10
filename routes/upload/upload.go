@@ -7,6 +7,8 @@ import (
 	"os"
 	"strings"
 	"time"
+	"strconv"
+	"errors"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
@@ -94,6 +96,21 @@ func PresignedURL(c *gin.Context) {
 	}
 
 	objectKey := fmt.Sprintf("exams/%s/%s%s", userIDStr, uuid.New().String(), ext)
+
+	if fileType == "image" {
+		sizeBytes, _ := strconv.ParseInt(c.Query("size_bytes"), 10, 64)
+		if err := RegisterPending(c.Request.Context(), currentUserID(c), currentSchoolID(c), objectKey, sizeBytes); err != nil {
+			switch {
+			case errors.Is(err, ErrQuotaExceeded):
+				c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "Penyimpanan sekolah penuh. Hapus gambar yang tidak dipakai atau hubungi admin untuk menambah kuota."})
+			case errors.Is(err, ErrFileTooLarge):
+				c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "Ukuran file terlalu besar"})
+			default:
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "gagal mencatat upload"})
+			}
+			return
+		}
+	}
 
 	url, err := GeneratePresignedPutURL(c.Request.Context(), objectKey, contentType)
 	if err != nil {

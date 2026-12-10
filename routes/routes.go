@@ -65,6 +65,9 @@ func SetupRoutes(r *gin.Engine) {
 		adminApi.GET("/permissions", superadmin.ListPermissions)
 		adminApi.GET("/school-roles/:id/permissions", superadmin.GetRolePermissions)
 		adminApi.PUT("/school-roles/:id/permissions", superadmin.UpdateRolePermissions)
+		adminApi.GET("/storage", upload.ListSchoolStorage)
+		adminApi.PUT("/schools/:id/storage-quota", upload.SetSchoolStorageQuota)
+		
 	}
 	// Endpoint yang diakses siswa (uji coba ujian)
 	apiPub := r.Group("/api")
@@ -121,6 +124,10 @@ func SetupRoutes(r *gin.Engine) {
 		api.POST("/ebooks-list/history", ebook.RecordHistory)
 		// Cloudflare R2 Object Storage — generate presigned URL 11 Nov Edited
 		api.GET("/upload/presigned-url", upload.PresignedURL)
+		api.GET("/upload/images", upload.ListImages)
+		api.POST("/upload/images/confirm", upload.ConfirmUpload)
+		api.DELETE("/upload/images/:id", upload.DeleteImage)
+		api.GET("/upload/storage-usage", upload.GetStorageUsage)
 
 		api.GET("/school-admin/academic-years", school.GetAcademicYears)
 		api.POST("/school-admin/academic-years", school.CreateAcademicYear)

@@ -1,15 +1,63 @@
 package middleware
 
 import (
+	"context"
+	"database/sql"
 	"errors"
 	"log"
 	"net/http"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+
+	"teach_partner_dev/database"
 )
+
+func resolveActiveSchoolID(ctx context.Context, userID, userEmail string) string {
+	if database.DB == nil || userID == "" {
+		return ""
+	}
+
+	qCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+
+	// 1. Cek apakah user adalah admin sekolah aktif
+	var adminSchoolID sql.NullString
+	err := database.DB.QueryRowContext(qCtx, `
+		SELECT sa.school_id::text
+		  FROM school_admins sa
+		  LEFT JOIN schools s ON sa.school_id = s.id
+		 WHERE (sa.id::text = $1 OR ($2 <> '' AND sa.email = $2))
+		   AND sa.is_active = TRUE
+		   AND (sa.school_id IS NULL OR COALESCE(s.is_active, false) = TRUE)
+		 LIMIT 1
+	`, userID, userEmail).Scan(&adminSchoolID)
+	if err == nil && adminSchoolID.Valid && adminSchoolID.String != "" {
+		return adminSchoolID.String
+	}
+
+	// 2. Fallback: cek keanggotaan aktif guru di sekolah
+	var memberSchoolID sql.NullString
+	err = database.DB.QueryRowContext(qCtx, `
+		SELECT sm.school_id::text
+		  FROM school_members sm
+		  JOIN schools s ON sm.school_id = s.id
+		 WHERE sm.user_id::text = $1
+		   AND sm.is_active = TRUE
+		   AND sm.left_at IS NULL
+		   AND COALESCE(s.is_active, false) = TRUE
+		 ORDER BY sm.created_at ASC NULLS LAST
+		 LIMIT 1
+	`, userID).Scan(&memberSchoolID)
+	if err == nil && memberSchoolID.Valid && memberSchoolID.String != "" {
+		return memberSchoolID.String
+	}
+
+	return ""
+}
 
 func AuthMiddleware() gin.HandlerFunc {
 	k := mustJWKS()
@@ -41,8 +89,11 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
+		schoolID := resolveActiveSchoolID(c.Request.Context(), claims.Sub, claims.Email)
+
 		c.Set("user_id", claims.Sub)
 		c.Set("user_email", claims.Email)
+		c.Set("school_id", schoolID)
 		c.Next()
 	}
 }
